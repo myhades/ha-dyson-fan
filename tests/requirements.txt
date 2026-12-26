@@ -1,3 +1,5 @@
 homeassistant==2026.9.0
 pytest-homeassistant-custom-component==0.13.363
+# The HA 2026.9 test fixture patches recover_adapter, removed in habluetooth 9.
+habluetooth<9
 ruff
