@@ -28,7 +28,7 @@ jobs:
     outputs:
       body: ${{ steps.generate.outputs.body }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -85,4 +85,4 @@ jobs:
             exit 1
           fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "$tag - $(date -u +%Y.%m.%d)" --notes "$NOTES"
+            --title "$tag" --notes "$NOTES"
