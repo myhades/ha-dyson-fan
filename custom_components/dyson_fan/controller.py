@@ -1392,7 +1392,14 @@ class DysonFanController:
             decoded = self.decoder.decode(
                 power_to_watts(
                     state.state, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-                )
+                ),
+                confirmed=(
+                    self.accepted
+                    if self._feedback_valid
+                    and not self.during_attempt
+                    and not self.calibrating
+                    else None
+                ),
             )
         except InvalidPowerReading as err:
             self._async_mark_invalid_feedback(str(err))

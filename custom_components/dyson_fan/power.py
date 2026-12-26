@@ -15,6 +15,8 @@ from .const import (
     DEFAULT_POWER_OFF,
     DEFAULT_POWER_OSCILLATION_DELTA,
     DEFAULT_POWER_SIGNATURES,
+    MAX_AMBIGUOUS_POWER_GAP_WATTS,
+    MAX_POWER_HYSTERESIS_WATTS,
     MAX_SANE_POWER_WATTS,
     POWER_TABLE_DECIMAL_PLACES,
     SPEED_COUNT,
@@ -127,7 +129,9 @@ class PowerDecoder:
         """Initialize the decoder."""
         self.table = table
 
-    def decode(self, value: object) -> DecodedPower:
+    def decode(
+        self, value: object, *, confirmed: FanState | None = None
+    ) -> DecodedPower:
         """Decode a numeric sensor value into a physical fan state."""
         watts = abs(_finite_float(value))
         if watts > MAX_SANE_POWER_WATTS:
@@ -146,6 +150,20 @@ class PowerDecoder:
             for (speed, oscillating), signature in self.table.speeds.items()
         )
         signature, state = min(candidates, key=lambda item: abs(item[0] - watts))
+        if (
+            confirmed is not None
+            and confirmed.power
+            and confirmed.speed is not None
+            and state.power
+            and state.speed != confirmed.speed
+            and state.oscillating != confirmed.oscillating
+        ):
+            previous = self.table.speeds[(confirmed.speed, confirmed.oscillating)]
+            gap = abs(signature - previous)
+            margin = min(MAX_POWER_HYSTERESIS_WATTS, gap / 4)
+            midpoint = (signature + previous) / 2
+            if gap <= MAX_AMBIGUOUS_POWER_GAP_WATTS and abs(watts - midpoint) <= margin:
+                signature, state = previous, confirmed
         return DecodedPower(
             watts=watts,
             state=state,

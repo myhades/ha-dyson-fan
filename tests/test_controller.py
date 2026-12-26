@@ -24,6 +24,7 @@ from custom_components.dyson_fan.const import (
 )
 from custom_components.dyson_fan.controller import DysonFanController, _ActionLogger
 from custom_components.dyson_fan.models import Command, FanState, TargetState
+from custom_components.dyson_fan.power import PowerSignatureTable
 
 
 def _entry() -> MockConfigEntry:
@@ -281,6 +282,35 @@ async def test_feedback_normalizes_units_before_decoding(
     )
     assert not controller.available
     assert "Unsupported power unit" in controller.last_error
+
+
+async def test_close_power_signatures_hold_only_while_idle(
+    hass: HomeAssistant,
+) -> None:
+    """A small crossover preserves speed and oscillation until stronger feedback."""
+    entry = _entry()
+    controller = DysonFanController(hass, entry, entry.data)
+    controller.decoder.table = PowerSignatureTable.from_options(
+        {
+            "power_speed_2_stationary": 5.94,
+            "power_speed_3_stationary": 9.21,
+            "power_oscillation_delta": 2.9,
+        }
+    )
+
+    def report(watts: str) -> None:
+        for _ in range(3):
+            controller._async_process_power_state(State("sensor.dyson_power", watts))
+
+    report("9.21")
+    report("9.00")
+    assert controller.accepted == FanState(True, 3, False)
+    report("8.84")
+    assert controller.accepted == FanState(True, 2, True)
+
+    controller.during_attempt = True
+    report("9.05")
+    assert controller.accepted == FanState(True, 3, False)
 
 
 @pytest.mark.parametrize("interval", [0.25, 10.0])

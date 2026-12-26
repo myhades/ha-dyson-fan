@@ -59,6 +59,8 @@ Each configured control action should send its corresponding IR command exactly 
 
 After setup, the fan entity becomes available once several power reports establish a stable state. While the fan is off, its speed cannot be observed from power readings, so the integration remembers the last known speed for the next power-on.
 
+While idle, the integration keeps the last confirmed state through small power fluctuations near the boundary between two otherwise hard-to-distinguish states.
+
 ## Calibration
 
 After configuring the integration, run the initial calibration by pressing the `Calibrate power table` button. This adapts the included power table to your setup. In my experience, repeating calibration every two weeks helps maintain long-term feedback accuracy.
