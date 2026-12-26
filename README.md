@@ -7,7 +7,7 @@
 
 ![Dyson Fan](assets/dyson_fan_repo_logo.png)
 
-Dyson Fan integrates the Dyson AM07 into Home Assistant with real, rapid feedback.
+A Home Assistant integration for controlling the Dyson AM07 with real, rapid feedback.
 
 ## Requirements
 
@@ -19,30 +19,25 @@ Dyson Fan integrates the Dyson AM07 into Home Assistant with real, rapid feedbac
 
 Home Assistant Core must be `2026.8.0` or newer.
 
-Choose your preferred installation method, and reboot Home Assistant afterward.
+### Method 1: Through Marketplace
 
-### Method 1: Through HACS
+This repository is not in the default list yet. To add it, navigate to "Settings" > "Marketplace" > "Add from link" and enter `https://github.com/myhades/ha-dyson-fan` or use the My button below.
 
-This repository is not in the default list yet. To add it, use the My button below, or navigate to "HACS" > "Overflow menu" > "Custom repositories" and enter:
+Then, navigate to "Settings" > "Marketplace" > "Dyson Fan" and install the integration.
 
-- `Repository`: `https://github.com/myhades/ha-dyson-fan`
-- `Type`: Integration
-
-Then, navigate to "HACS" > "Dyson Fan" and install the integration.
-
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=myhades&repository=ha-dyson-fan&category=integration)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=myhades&repository=ha-dyson-fan&category=integration)
 
 ### Method 2: Manually
 
-Download the repository and copy the `/custom_components/dyson_fan` folder into your Home Assistant `/config/custom_components` directory.
+Download the repo and copy the folder `/custom_components/dyson_fan` into your Home Assistant's `/config/custom_components` directory. Then, reboot Home Assistant.
 
 > If the fan icon is missing after installation or an update, refresh the page or clear your browser cache.
 
 ## Configuration
 
-To add the integration, navigate to "Settings" > "Devices & services" > "Add integration" > "Dyson Fan", or use the My button below. Then follow the configuration flow.
+To add the integration, navigate to "Settings" > "Devices & services" > "Add integration" > "Dyson Fan" or use the My button below. Then, follow the config flow.
 
-[![Add Dyson Fan to Home Assistant.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=dyson_fan)
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=dyson_fan)
 
 The power toggle, speed up, speed down, oscillation toggle, and feedback burst actions can each contain one or more Home Assistant action steps. For example, the following configuration sends a Broadlink IR command, assuming that the power toggle command was learned with the ID `power_toggle` for the device `dyson_tower_fan`:
 
@@ -63,7 +58,7 @@ While idle, the integration keeps the last confirmed state through small power f
 
 ## Calibration
 
-After configuring the integration, run the initial calibration by pressing the `Calibrate power table` button. This adapts the included power table to your setup. In my experience, repeating calibration every two weeks helps maintain long-term feedback accuracy.
+After configuring the integration, run the initial calibration by pressing the "Calibrate power table" button. This adapts the included power table to your setup. In my experience, repeating calibration every two weeks helps maintain long-term feedback accuracy.
 
 This takes several minutes. Do not control the fan manually with its onboard button or remote during calibration. Any fan command issued through Home Assistant safely cancels calibration.
 
@@ -87,7 +82,7 @@ Each measurement uses multiple power readings, with outliers removed before aver
 
 With info logging enabled, calibration logs the current power table at the start and the new table after it is successfully applied.
 
-Automations can listen for the `dyson_fan_calibration_finished` event without enabling `Diagnostics`. It fires after calibration and the attempt to restore the previous fan state, and includes `entity_id`, `device_id`, `config_entry_id`, `mode`, `result`, `error`, `started_at`, and `finished_at`. Filter by your fan's `entity_id` when more than one fan is configured. The result is `success`, `failed`, or `cancelled`; `success_restore_failed`, `success_restore_cancelled`, and `failed_restore_cancelled` distinguish restoration problems. A successful calibration remains saved even if restoring the fan is interrupted or fails.
+Automations can listen for the `dyson_fan_calibration_finished` event without enabling "Diagnostics". It fires after calibration and the attempt to restore the previous fan state, and includes `entity_id`, `device_id`, `config_entry_id`, `mode`, `result`, `error`, `started_at`, and `finished_at`. Filter by your fan's `entity_id` when more than one fan is configured. The result is `success`, `failed`, or `cancelled`; `success_restore_failed`, `success_restore_cancelled`, and `failed_restore_cancelled` distinguish restoration problems. A successful calibration remains saved even if restoring the fan is interrupted or fails.
 
 </details>
 
@@ -113,16 +108,17 @@ The integration works without this action; feedback will simply take longer.
 
 ### Diagnostics Sensor
 
-If you encounter an issue, enable the `Diagnostics` sensor, which is disabled by default. The sensor exposes the requested, predicted, decoded, and confirmed states, along with the current power signature, attempts, timestamps, and last error.
+If you encounter an issue, enable the "Diagnostics" sensor, which is disabled by default. The sensor exposes the requested, predicted, decoded, and confirmed states, along with the current power signature, attempts, timestamps, and last error.
 
 ## Feedback
 
-When reporting an issue, include your setup, configuration, and logs.
+To report an issue, please include details about your setup and configuration, along with debug logs of this integration.
 
-You can enable debug logging in the UI when available, or add the following to your Home Assistant configuration:
+You can enable debug logging in the UI (if possible) or add the following to your Home Assistant configuration:
 
 ```yaml
 logger:
+  default: warning
   logs:
     custom_components.dyson_fan: debug
 ```
